@@ -107,6 +107,20 @@
   .tag.green { background: rgba(63,185,80,0.15); color: #3fb950; }
   .tag.blue { background: rgba(88,166,255,0.15); color: #58a6ff; }
   .tag.yellow { background: rgba(210,153,34,0.15); color: #d29922; }
+
+  /* "is sine really opposite/hypotenuse?" addendum */
+  .explainPanel .q {
+    margin: 16px 0 10px; padding-top: 13px; border-top: 1px solid #21262d;
+    color: #e6edf3; font-weight: 600; line-height: 1.45;
+  }
+  .explainPanel .q em { font-style: normal; color: #58a6ff; }
+  .frac {
+    display: inline-flex; flex-direction: column; vertical-align: middle;
+    margin: 0 4px; font-size: 0.84em; line-height: 1.12; text-align: center;
+    color: #58a6ff; font-family: ui-monospace, monospace;
+  }
+  .frac .n { padding: 0 6px 2px; border-bottom: 1px solid currentColor; }
+  .frac .d { padding: 2px 6px 0; }
 </style>
 <link rel="icon" href="favicon.svg">
 <style id="gd-shared">
@@ -196,6 +210,11 @@
   <p><span class="tag yellow">tan θ</span> the slope of the blue radius = <code>sin θ / cos θ</code>. It blows up to ∞ at 90° and 270° (where cos = 0).</p>
   <p><b>The wave on the right</b> is just the red sin bar plotted over θ. That's why the point on the circle and the point on the wave always sit at the same height — the dashed line connects them.</p>
   <p><b>Key angles:</b> 0° → sin 0; 30° → 0.5; 45° → 0.707; 60° → 0.866; 90° → 1. The wave repeats every 360° because the circle does.</p>
+  <p class="q">You may ask: <em>So is sine literally opposite/hypotenuse?</em></p>
+  <p>Yes — at its core, in a right triangle, sine is literally <span class="frac"><span class="n">opposite</span><span class="d">hypotenuse</span></span>.</p>
+  <p>But here's the thing that trips people up: that's just the <i>starting</i> definition, not the whole story. Think of it as a ladder. In a right triangle, sine is a ratio of two side lengths. That only works for angles between 0 and 90 degrees, and only because a right triangle gives you a nice fixed reference.</p>
+  <p>The deeper idea is that sine is really a function that describes <i>how far up you are on a circle</i> as you rotate around it. Picture a point going around a circle of radius 1. Its height above the centre, at any angle, is the sine of that angle. The triangle ratio is just the special case where you stop at the first quadrant — that height happens to be opposite/hypotenuse because the hypotenuse is the radius.</p>
+  <p>So: ratio first, circle second, wave third. The ratio is the seed, but sine's real job is to tell you the vertical position of something going round and round — which is why it shows up in oscillations and waves, not just triangles.</p>
 </div>
 
 <script>
