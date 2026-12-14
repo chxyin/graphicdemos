@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1117">
+<title>Trig expressions · graphicdemos</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #0d1117; color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh; display: flex; flex-direction: column;
+    align-items: center;
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+    gap: 10px;
+  }
+  h1 { font-size: 1rem; font-weight: 600; margin: 0; text-align: center; }
+  .sub { color: #8b949e; font-size: 0.72rem; text-align: center; margin: -4px 0 0; }
+
+  .card {
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 14px;
+  }
+  .card h2 {
+    font-size: 0.72rem; font-weight: 600; color: #8b949e;
+    margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  .problem {
+    font-family: ui-monospace, monospace;
+    font-size: 1.15rem; font-weight: 600;
+    text-align: center; line-height: 1.5;
+    padding: 12px 6px; color: #e6edf3;
+    word-break: break-word;
+  }
+  .problem .s { color: #f85149; }
+  .problem .c { color: #3fb950; }
+  .problem .t { color: #d29922; }
+
+  .inputrow { display: flex; gap: 8px; margin-top: 4px; }
+  input[type=text] {
+    flex: 1; min-width: 0;
+    background: #0d1117; color: #e6edf3;
+    border: 1px solid #30363d; border-radius: 10px;
+    padding: 12px 14px; font-size: 1rem;
+    font-family: ui-monospace, monospace;
+    outline: none; -webkit-appearance: none;
+  }
+  input[type=text]:focus { border-color: #58a6ff; }
+  input[type=text]::placeholder { color: #6e7681; }
+  button {
+    background: #21262d; color: #e6edf3;
+    border: 1px solid #30363d; border-radius: 10px;
+    min-height: 44px; min-width: 44px; padding: 0 16px;
+    font-size: 0.85rem; font-weight: 500;
+    font-family: inherit; cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+  }
+  button:active { background: #30363d; transform: scale(0.97); }
+  button.primary { background: #1f6feb; border-color: #1f6feb; }
+  button.primary:active { background: #1858c4; }
+
+  .symbols { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .symbols button {
+    height: 36px; min-height: 36px; padding: 0 10px;
+    font-family: ui-monospace, monospace; font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  .feedback {
+    margin-top: 10px; min-height: 44px;
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 0.82rem; line-height: 1.45;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.4); color: #3fb950; }
+  .feedback.bad { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.4); color: #f85149; }
+  .feedback .hint { color: #c9d1d9; margin-top: 6px; font-size: 0.78rem; }
+  .feedback code {
+    font-family: ui-monospace, monospace;
+    background: #0d1117; padding: 1px 6px; border-radius: 5px;
+    border: 1px solid #30363d;
+  }
+
+  .toolbar { display: flex; gap: 8px; margin-top: 10px; }
+  .toolbar button { flex: 1; font-size: 0.78rem; }
+
+  .hintbox {
+    width: 100%; max-width: 480px;
+    font-size: 0.78rem; line-height: 1.5; color: #8b949e;
+  }
+  .hintbox b { color: #c9d1d9; }
+  .hintbox code {
+    font-family: ui-monospace, monospace; color: #58a6ff;
+    background: #161b22; padding: 1px 5px; border-radius: 4px;
+  }
+
+  .methods {
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 14px;
+  }
+  .methods h2 {
+    font-size: 0.72rem; font-weight: 600; color: #8b949e;
+    margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.76rem; line-height: 1.4; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #21262d; vertical-align: top; }
+  th { color: #8b949e; font-weight: 600; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #30363d; }
+  td:first-child { color: #6e7681; width: 26px; font-family: ui-monospace, monospace; }
+  td code {
+    font-family: ui-monospace, monospace; color: #58a6ff;
+    background: #0d1117; padding: 1px 5px; border-radius: 4px; white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  .explainBtn {
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 10px; height: 44px;
+    color: #58a6ff; font-weight: 600; font-size: 0.82rem;
+  }
+  .explainPanel {
+    display: none;
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 14px;
+    font-size: 0.82rem; line-height: 1.5; color: #c9d1d9;
+  }
+  .explainPanel.open { display: block; }
+  .explainPanel p { margin: 0 0 10px; }
+  .explainPanel code {
+    font-family: ui-monospace, monospace; color: #58a6ff;
+    background: #0d1117; padding: 1px 5px; border-radius: 4px;
+  }
+  .explainPanel .tag {
+    display: inline-block; font-family: ui-monospace, monospace;
+    font-size: 0.7rem; font-weight: 700; padding: 2px 7px;
+    border-radius: 5px; margin-right: 6px;
+  }
+  .tag.red { background: rgba(248,81,73,0.15); color: #f85149; }
+  .tag.green { background: rgba(63,185,80,0.15); color: #3fb950; }
+  .tag.blue { background: rgba(88,166,255,0.15); color: #58a6ff; }
+  .tag.yellow { background: rgba(210,153,34,0.15); color: #d29922; }
+</style>
+<link rel="icon" href="favicon.svg">
+<style id="gd-shared">
+  /* ---------- graphicdemos shared chrome ---------- */
+  #gd-top { width:100%; max-width:480px; display:flex; align-items:center;
+            justify-content:space-between; gap:10px; }
+  #gd-top a { text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  #gd-home { display:inline-flex; align-items:center; gap:5px; padding:7px 10px;
+             border-radius:9px; border:1px solid #30363d; background:#161b22;
+             color:#8b949e; font-size:0.7rem; font-weight:600; line-height:1;
+             white-space:nowrap; }
+  #gd-home:hover { color:#e6edf3; border-color:#484f58; }
+  #gd-steps { display:flex; gap:5px; align-items:center; }
+  #gd-steps a { display:flex; align-items:center; justify-content:center;
+                width:26px; height:26px; border-radius:9px;
+                border:1px solid #30363d; background:#161b22; color:#8b949e;
+                font-family:ui-monospace, monospace; font-size:0.68rem;
+                font-weight:700; line-height:1; }
+  #gd-steps a:hover { color:#e6edf3; border-color:#484f58; }
+  #gd-steps a.on { background:#1f6feb; border-color:#1f6feb; color:#fff; }
+  #gd-kicker { display:flex; align-items:center; gap:7px; margin:4px 0 -4px;
+               font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase;
+               color:#6e7681; font-weight:700; }
+  #gd-kicker b { color:#58a6ff; font-family:ui-monospace, monospace;
+                 letter-spacing:0.06em; }
+  #gd-kicker s { color:#484f58; text-decoration:none; letter-spacing:0.04em; }
+  #gd-pager { width:100%; max-width:480px; display:flex; gap:8px; margin-top:4px; }
+  #gd-pager a { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;
+                padding:10px 12px; border-radius:12px; border:1px solid #30363d;
+                background:#161b22; text-decoration:none; color:#8b949e;
+                font-size:0.62rem; line-height:1.2; letter-spacing:0.02em; }
+  #gd-pager a:hover { border-color:#484f58; background:#1b2129; }
+  #gd-pager a b { color:#e6edf3; font-size:0.78rem; font-weight:600;
+                  letter-spacing:0; white-space:nowrap; overflow:hidden;
+                  text-overflow:ellipsis; max-width:100%; }
+  #gd-pager a.nx { text-align:right; align-items:flex-end; }
+  #gd-foot { width:100%; max-width:480px; text-align:center; color:#484f58;
+             font-size:0.6rem; padding:2px 0 2px; }
+  #gd-foot a { color:#6e7681; }
+  #gd-foot a:hover { color:#8b949e; }
+</style>
+</head>
+<body>
+
+<header id="gd-top">
+  <a id="gd-home" href="index.html">&#9666; All demos</a>
+  <nav id="gd-steps" aria-label="Demos">
+    <a href="01-unit-circle.html" title="01 · Unit circle">01</a>
+    <a href="02-sin2-cos2-1.html" title="02 · sin² + cos² = 1">02</a>
+    <a href="03-radians.html" title="03 · Radians">03</a>
+    <a href="04-double-angle.html" title="04 · Double angle">04</a>
+    <a href="05-trig-expressions.html" class="on" title="05 · Trig expressions">05</a>
+  </nav>
+</header>
+
+<div id="gd-kicker"><b>05</b><span>Trig expressions</span><s>/ 05</s></div>
+
+
+<h1>Simplify the trig expression</h1>
+<div class="sub">Type an equivalent form — checked numerically, any correct form passes</div>
+
+<div class="card">
+  <h2>Problem <span id="typeLbl" style="float:right;font-family:ui-monospace,monospace;font-size:0.66rem;padding:2px 7px;border-radius:5px;background:#1f6feb;color:#fff;">collect</span></h2>
+  <div class="problem" id="problem">…</div>
+  <div class="inputrow">
+    <input type="text" id="answer" placeholder="e.g. 2*sin(x) + 6*cos(x)" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+    <button class="primary" id="check">Check</button>
+  </div>
+  <div class="symbols">
+    <button type="button" data-ins="x">x</button>
+    <button type="button" data-ins="^2">x²</button>
+    <button type="button" data-ins="sin(x)">sin</button>
+    <button type="button" data-ins="cos(x)">cos</button>
+    <button type="button" data-ins="tan(x)">tan</button>
+    <button type="button" data-ins="sqrt(">√</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+  <div class="toolbar">
+    <button id="hint">💡 Hint</button>
+    <button id="skip">Skip →</button>
+    <button id="new">New</button>
+  </div>
+</div>
+
+<div class="hintbox">
+  <p><b>Use any symbol for the angle:</b> <code>x</code>, <code>θ</code>, <code>theta</code>, or <code>t</code> all mean the same thing. Type <code>sin(x)</code>, <code>cos(θ)</code>, <code>sin(t)^2</code>, etc.</p>
+  <p style="margin-top:8px;"><b>Syntax:</b> use <code>*</code> to multiply, <code>^</code> for powers, <code>sqrt(3)</code>, <code>pi</code>. The buttons above insert common pieces.</p>
+  <p style="margin-top:8px;">Any algebraically equivalent form is accepted — <code>2*sin(x)+6*cos(x)</code> and <code>6*cos(θ)+2*sin(t)</code> both pass.</p>
+</div>
+
+<div class="methods">
+  <h2>The methods (in order of usefulness)</h2>
+  <table>
+    <thead><tr><th>#</th><th>Tool</th><th>Formula</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Pythagorean swap</td><td><code>sin²θ = 1 − cos²θ</code><br><code>cos²θ = 1 − sin²θ</code></td></tr>
+      <tr><td>2</td><td>tan → sin/cos</td><td><code>tan θ = sin θ / cos θ</code></td></tr>
+      <tr><td>3</td><td>Sum formulas</td><td><code>sin(A±B) = sinA cosB ± cosA sinB</code><br><code>cos(A±B) = cosA cosB ∓ sinA sinB</code></td></tr>
+      <tr><td>4</td><td>Double angle</td><td><code>sin2θ = 2 sinθ cosθ</code><br><code>cos2θ = cos²θ − sin²θ</code></td></tr>
+      <tr><td>5</td><td>Linear combination</td><td><code>a·sinθ + b·cosθ = R·sin(θ+φ)</code><br><code>R = √(a²+b²)</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<button class="explainBtn" id="explainBtn">📖 How this works</button>
+<div class="explainPanel" id="explainPanel">
+  <p><span class="tag blue">goal</span> Given an expression with sin/cos, type any <b>algebraically equivalent</b> expression. It's checked numerically at ~47 angles — so equivalent forms all pass.</p>
+  <p><span class="tag red">collect like terms</span> Raw <code>sin</code> and <code>cos</code> are <b>different currencies</b> — you can only add their coefficients, never merge them. <code>3sin + 2cos − sin + 4cos = 2sin + 6cos</code>.</p>
+  <p><span class="tag green">Pythagorean</span> Squared versions are exchangeable: <code>sin² + cos² = 1</code>. So <code>5sin² + 5cos² = 5</code>.</p>
+  <p><span class="tag yellow">double angle</span> <code>sin² − cos² = −cos2θ</code> and <code>2 sinθ cosθ = sin2θ</code>.</p>
+  <p><b>💡 Hint</b> shows the method; <b>Skip</b> shows the target answer and the method. <b>New</b> gives a fresh problem.</p>
+  <p><b>The one big lesson:</b> raw sin and cos are <i>different currencies</i>; squared versions are <i>exchangeable</i> through <code>sin²+cos²=1</code>. That distinction explains almost every "doesn't fit" case.</p>
+</div>
+
+<script>
+const FUNCS = { sin: Math.sin, cos: Math.cos, tan: Math.tan, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, ln: Math.log, log: Math.log10 };
+const CONSTS = { pi: Math.PI, e: Math.E };
+
+function normalizeAngleSymbols(str) {
+  return str.replace(/θ/g, 'x').replace(/\btheta\b/gi, 'x').replace(/\bt\b/g, 'x');
+}
+
+function tokenize(str) {
+  str = normalizeAngleSymbols(str);
+  const tokens = []; let i = 0;
+  const s = str.replace(/\s+/g, '');
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) {
+      let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
+      tokens.push({ type: 'num', value: parseFloat(s.slice(i, j)) }); i = j;
+    } else if (/[a-zA-Z_]/.test(ch)) {
+      let j = i; while (j < s.length && /[a-zA-Z_0-9]/.test(s[j])) j++;
+      const word = s.slice(i, j).toLowerCase();
+      if (word in FUNCS) tokens.push({ type: 'func', value: word });
+      else if (word in CONSTS) tokens.push({ type: 'num', value: CONSTS[word] });
+      else if (word === 'x') tokens.push({ type: 'var', value: 'x' });
+      else throw new Error('unknown: ' + word);
+      i = j;
+    } else if ('+-*/^(),'.includes(ch)) {
+      tokens.push({ type: 'op', value: ch }); i++;
+    } else throw new Error('bad char: ' + ch);
+  }
+  return tokens;
+}
+
+function toRPN(tokens) {
+  const out = [], ops = [];
+  const prec = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3, 'u-': 4 };
+  const rightAssoc = { '^': true, 'u-': true };
+  let prev = null;
+  for (const tk of tokens) {
+    if (tk.type === 'num' || tk.type === 'var') out.push(tk);
+    else if (tk.type === 'func') ops.push(tk);
+    else if (tk.value === '(') ops.push(tk);
+    else if (tk.value === ')') {
+      while (ops.length && ops[ops.length - 1].value !== '(') out.push(ops.pop());
+      if (!ops.length) throw new Error('paren');
+      ops.pop();
+      if (ops.length && ops[ops.length - 1].type === 'func') out.push(ops.pop());
+    } else if (tk.value === ',') {
+      while (ops.length && ops[ops.length - 1].value !== '(') out.push(ops.pop());
+    } else {
+      let opVal = tk.value;
+      if ((opVal === '-' || opVal === '+') &&
+          (prev === null || (prev.type === 'op' && prev.value !== ')') || prev.type === 'func')) {
+        if (opVal === '-') opVal = 'u-';
+        else { prev = tk; continue; }
+      }
+      while (ops.length) {
+        const top = ops[ops.length - 1];
+        if (top.type === 'func') { out.push(ops.pop()); continue; }
+        if (top.value === '(') break;
+        const p1 = prec[opVal], p2 = prec[top.value];
+        if (p2 > p1 || (p2 === p1 && !rightAssoc[opVal])) out.push(ops.pop());
+        else break;
+      }
+      ops.push({ type: 'op', value: opVal });
+    }
+    prev = tk;
+  }
+  while (ops.length) {
+    const o = ops.pop();
+    if (o.value === '(') throw new Error('paren');
+    out.push(o);
+  }
+  return out;
+}
+
+function evalRPN(rpn, x) {
+  const st = [];
+  for (const tk of rpn) {
+    if (tk.type === 'num') st.push(tk.value);
+    else if (tk.type === 'var') st.push(x);
+    else if (tk.type === 'func') {
+      if (!st.length) throw new Error('stack');
+      st.push(FUNCS[tk.value](st.pop()));
+    } else {
+      const op = tk.value;
+      if (op === 'u-') { if (!st.length) throw new Error('stack'); st.push(-st.pop()); continue; }
+      if (st.length < 2) throw new Error('stack');
+      const b = st.pop(), a = st.pop();
+      if (op === '+') st.push(a + b);
+      else if (op === '-') st.push(a - b);
+      else if (op === '*') st.push(a * b);
+      else if (op === '/') st.push(a / b);
+      else if (op === '^') st.push(Math.pow(a, b));
+    }
+  }
+  if (st.length !== 1) throw new Error('stack');
+  return st[0];
+}
+
+function compile(expr) {
+  const rpn = toRPN(tokenize(expr));
+  return (x) => evalRPN(rpn, x);
+}
+
+const GENS = {
+  collect: () => {
+    const r = (n) => Math.floor(Math.random() * n) + 1;
+    const a = r(5), b = r(5), c = r(5), d = r(5);
+    const s1 = Math.random() < 0.5 ? '+' : '-';
+    const s2 = Math.random() < 0.5 ? '+' : '-';
+    const s3 = Math.random() < 0.5 ? '+' : '-';
+    const expr = `${a}*sin(x) ${s1} ${b}*cos(x) ${s2} ${c}*sin(x) ${s3} ${d}*cos(x)`;
+    const f = compile(expr);
+    const s = f(Math.PI / 2), cc = f(0);
+    const hint = `Collect like terms: (${a} ${s1} ${c})·sin θ + (${b} ${s2} ${d})·cos θ = ${s}·sin θ + ${cc}·cos θ`;
+    return { expr, answer: `${s}*sin(x) + ${cc}*cos(x)`, type: 'collect', hint };
+  },
+  pyth: () => {
+    const a = Math.floor(Math.random() * 6) + 2;
+    const expr = `${a}*sin(x)^2 + ${a}*cos(x)^2`;
+    const hint = `Factor out ${a}: ${a}(sin²θ + cos²θ) = ${a}·1 = ${a}`;
+    return { expr, answer: `${a}`, type: 'pyth', hint };
+  },
+  mixed: () => {
+    const a = Math.floor(Math.random() * 4) + 2;
+    const b = Math.floor(Math.random() * 4) + 1;
+    const expr = `${a}*sin(x)^2 + ${a}*cos(x)^2 + ${b}*sin(x)^2`;
+    const hint = `${a}(sin²+cos²) + ${b}sin² = ${a} + ${b}sin²θ`;
+    return { expr, answer: `${a} + ${b}*sin(x)^2`, type: 'mixed', hint };
+  },
+  one: () => {
+    const a = Math.floor(Math.random() * 5) + 2;
+    const expr = `${a} - ${a}*sin(x)^2`;
+    const hint = `${a}(1 − sin²θ) = ${a} cos²θ`;
+    return { expr, answer: `${a}*cos(x)^2`, type: 'one', hint };
+  },
+  double: () => {
+    const a = Math.floor(Math.random() * 4) + 1;
+    const expr = `${a}*sin(x)^2 - ${a}*cos(x)^2`;
+    const hint = `${a}(sin² − cos²) = −${a}(cos² − sin²) = −${a}cos2θ`;
+    return { expr, answer: `-${a}*cos(2*x)`, type: 'double', hint };
+  },
+  tan: () => {
+    const a = Math.floor(Math.random() * 4) + 1;
+    const expr = `(${a}*sin(x)*cos(x)) / (${a}*cos(x)^2)`;
+    const hint = `Cancel ${a} and one cos: sinθ/cosθ = tanθ`;
+    return { expr, answer: `tan(x)`, type: 'tan', hint };
+  },
+  combo: () => {
+    const a = Math.floor(Math.random() * 4) + 1;
+    const expr = `2*${a}*sin(x)*cos(x)`;
+    const hint = `2 sinθ cosθ = sin2θ, so this is ${a}·sin2θ`;
+    return { expr, answer: `${a}*sin(2*x)`, type: 'combo', hint };
+  }
+};
+
+const TYPE_NAMES = {
+  collect: 'collect like terms', pyth: 'Pythagorean', mixed: 'mixed squares',
+  one: '1 − sin²', double: 'difference → double angle',
+  tan: 'tan from quotient', combo: 'product → double angle'
+};
+
+let current = null;
+const problemEl = document.getElementById('problem');
+const typeLbl = document.getElementById('typeLbl');
+const answerEl = document.getElementById('answer');
+const feedbackEl = document.getElementById('feedback');
+const checkBtn = document.getElementById('check');
+const hintBtn = document.getElementById('hint');
+const skipBtn = document.getElementById('skip');
+const newBtn = document.getElementById('new');
+
+function fmt(expr) {
+  return expr
+    .replace(/\b(sin)\b/g, '<span class="s">sin</span>')
+    .replace(/\b(cos)\b/g, '<span class="c">cos</span>')
+    .replace(/\b(tan)\b/g, '<span class="t">tan</span>')
+    .replace(/\*/g, '·');
+}
+
+function newProblem() {
+  const keys = Object.keys(GENS);
+  const k = keys[Math.floor(Math.random() * keys.length)];
+  current = GENS[k](); current.key = k;
+  problemEl.innerHTML = fmt(current.expr);
+  typeLbl.textContent = TYPE_NAMES[k] || k;
+  answerEl.value = '';
+  feedbackEl.className = 'feedback'; feedbackEl.textContent = '';
+  answerEl.focus();
+}
+
+function isEquivalent(userExpr, correctExpr) {
+  let uf, cf;
+  try { uf = compile(userExpr); } catch (e) { return { ok: false, err: 'Could not parse your answer: ' + e.message }; }
+  try { cf = compile(correctExpr); } catch (e) { return { ok: false, err: 'internal: ' + e.message }; }
+  const testAngles = [];
+  for (let i = 0; i < 40; i++) testAngles.push((Math.random() * 2 - 1) * Math.PI * 0.98);
+  [0, Math.PI/6, Math.PI/4, Math.PI/3, Math.PI/2, -Math.PI/4, 2*Math.PI/3].forEach(a => testAngles.push(a));
+  let checked = 0;
+  for (const x of testAngles) {
+    let a, b;
+    try { a = uf(x); } catch (e) { return { ok: false, err: 'Eval error: ' + e.message }; }
+    try { b = cf(x); } catch (e) { continue; }
+    if (!isFinite(a) || !isFinite(b)) continue;
+    if (Math.abs(b) > 1e6) continue;
+    checked++;
+    if (Math.abs(a - b) > 1e-6 * (1 + Math.abs(b))) {
+      return { ok: false, err: `Not equivalent. At θ=${(x*180/Math.PI).toFixed(1)}°, yours = ${a.toFixed(4)}, correct = ${b.toFixed(4)}.` };
+    }
+  }
+  if (checked < 5) return { ok: false, err: 'Could not evaluate enough points — check syntax.' };
+  return { ok: true };
+}
+
+function check() {
+  if (!current) return;
+  const user = answerEl.value.trim();
+  if (!user) {
+    feedbackEl.className = 'feedback show bad';
+    feedbackEl.innerHTML = 'Type an answer first.'; return;
+  }
+  const res = isEquivalent(user, current.answer);
+  feedbackEl.className = 'feedback show ' + (res.ok ? 'ok' : 'bad');
+  if (res.ok) feedbackEl.innerHTML = '✓ Correct! <span class="hint">Equivalent form accepted. Nice work.</span>';
+  else feedbackEl.innerHTML = `✗ ${res.err}<div class="hint">Tap 💡 Hint for the method, or Skip to see the target.</div>`;
+}
+
+function showHint() {
+  if (!current) return;
+  feedbackEl.className = 'feedback show bad';
+  feedbackEl.innerHTML = `💡 <b>${TYPE_NAMES[current.key]}</b><div class="hint">${current.hint}</div>`;
+}
+function skip() {
+  if (!current) return;
+  feedbackEl.className = 'feedback show bad';
+  feedbackEl.innerHTML = `Target answer: <code>${current.answer.replace(/\*/g,'·')}</code><div class="hint">${current.hint}</div>`;
+}
+
+checkBtn.addEventListener('click', check);
+answerEl.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+hintBtn.addEventListener('click', showHint);
+skipBtn.addEventListener('click', skip);
+newBtn.addEventListener('click', newProblem);
+
+document.querySelectorAll('.symbols button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const ins = btn.dataset.ins;
+    const el = answerEl;
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    el.value = el.value.slice(0, start) + ins + el.value.slice(end);
+    const pos = start + ins.length;
+    el.setSelectionRange(pos, pos);
+    el.focus();
+  });
+});
+
+document.getElementById('explainBtn').addEventListener('click', () => {
+  const p = document.getElementById('explainPanel');
+  p.classList.toggle('open');
+  document.getElementById('explainBtn').textContent =
+    p.classList.contains('open') ? '📖 Hide explanation' : '📖 How this works';
+});
+
+newProblem();
+</script>
+<footer id="gd-pager">
+  <a class="pv" href="04-double-angle.html"><span>&#8592; Previous</span><b>Double angle</b></a>
+  <a class="nx" href="index.html"><span>Done &#8594;</span><b>All demos</b></a>
+</footer>
+<div id="gd-foot"><a href="index.html">graphicdemos</a> &middot; Self-contained demos, no dependencies</div>
+
+</body>
+</html>

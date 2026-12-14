@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1117">
+<title>Double angle · graphicdemos</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #0d1117; color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh; display: flex; flex-direction: column;
+    align-items: center;
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+    gap: 10px;
+  }
+  h1 { font-size: 1rem; font-weight: 600; margin: 0; text-align: center; }
+  .sub { color: #8b949e; font-size: 0.72rem; text-align: center; margin: -4px 0 0; }
+
+  .card {
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 10px;
+  }
+  .card h2 {
+    font-size: 0.72rem; font-weight: 600; color: #8b949e;
+    margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+
+  .readout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    font-family: ui-monospace, monospace;
+    width: 100%; max-width: 480px;
+  }
+  .cell {
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 9px; padding: 8px 6px; text-align: center;
+  }
+  .cell .lbl { font-size: 0.58rem; color: #8b949e; display: block; }
+  .cell .val { font-size: 0.95rem; font-weight: 600; display: block; margin-top: 1px; }
+  .cell.theta .val { color: #58a6ff; }
+  .cell.twotheta .val { color: #f85149; }
+  .cell.lhs .val { color: #3fb950; }
+  .cell.rhs .val { color: #d29922; }
+
+  .controls { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 480px; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none; appearance: none;
+    height: 44px; background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 8px; background: #21262d; border-radius: 4px;
+    border: 1px solid #30363d;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px; height: 28px; margin-top: -11px;
+    border-radius: 50%; background: #58a6ff;
+    border: 2px solid #0d1117;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  button {
+    background: #21262d; color: #e6edf3;
+    border: 1px solid #30363d; border-radius: 10px;
+    height: 44px; min-width: 44px; padding: 0 14px;
+    font-size: 0.85rem; font-weight: 500;
+    font-family: inherit; cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+  }
+  button:active { background: #30363d; transform: scale(0.97); }
+  button.active { background: #1f6feb; border-color: #1f6feb; }
+
+  .explainBtn {
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 10px; height: 44px;
+    color: #58a6ff; font-weight: 600; font-size: 0.82rem;
+  }
+  .explainPanel {
+    display: none;
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 14px;
+    font-size: 0.82rem; line-height: 1.5; color: #c9d1d9;
+  }
+  .explainPanel.open { display: block; }
+  .explainPanel p { margin: 0 0 10px; }
+  .explainPanel code {
+    font-family: ui-monospace, monospace; color: #58a6ff;
+    background: #0d1117; padding: 1px 5px; border-radius: 4px;
+  }
+  .explainPanel .tag {
+    display: inline-block; font-family: ui-monospace, monospace;
+    font-size: 0.7rem; font-weight: 700; padding: 2px 7px;
+    border-radius: 5px; margin-right: 6px;
+  }
+  .tag.blue { background: rgba(88,166,255,0.15); color: #58a6ff; }
+  .tag.red { background: rgba(248,81,73,0.15); color: #f85149; }
+  .tag.green { background: rgba(63,185,80,0.15); color: #3fb950; }
+  .tag.yellow { background: rgba(210,153,34,0.15); color: #d29922; }
+</style>
+<link rel="icon" href="favicon.svg">
+<style id="gd-shared">
+  /* ---------- graphicdemos shared chrome ---------- */
+  #gd-top { width:100%; max-width:480px; display:flex; align-items:center;
+            justify-content:space-between; gap:10px; }
+  #gd-top a { text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  #gd-home { display:inline-flex; align-items:center; gap:5px; padding:7px 10px;
+             border-radius:9px; border:1px solid #30363d; background:#161b22;
+             color:#8b949e; font-size:0.7rem; font-weight:600; line-height:1;
+             white-space:nowrap; }
+  #gd-home:hover { color:#e6edf3; border-color:#484f58; }
+  #gd-steps { display:flex; gap:5px; align-items:center; }
+  #gd-steps a { display:flex; align-items:center; justify-content:center;
+                width:26px; height:26px; border-radius:9px;
+                border:1px solid #30363d; background:#161b22; color:#8b949e;
+                font-family:ui-monospace, monospace; font-size:0.68rem;
+                font-weight:700; line-height:1; }
+  #gd-steps a:hover { color:#e6edf3; border-color:#484f58; }
+  #gd-steps a.on { background:#1f6feb; border-color:#1f6feb; color:#fff; }
+  #gd-kicker { display:flex; align-items:center; gap:7px; margin:4px 0 -4px;
+               font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase;
+               color:#6e7681; font-weight:700; }
+  #gd-kicker b { color:#58a6ff; font-family:ui-monospace, monospace;
+                 letter-spacing:0.06em; }
+  #gd-kicker s { color:#484f58; text-decoration:none; letter-spacing:0.04em; }
+  #gd-pager { width:100%; max-width:480px; display:flex; gap:8px; margin-top:4px; }
+  #gd-pager a { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;
+                padding:10px 12px; border-radius:12px; border:1px solid #30363d;
+                background:#161b22; text-decoration:none; color:#8b949e;
+                font-size:0.62rem; line-height:1.2; letter-spacing:0.02em; }
+  #gd-pager a:hover { border-color:#484f58; background:#1b2129; }
+  #gd-pager a b { color:#e6edf3; font-size:0.78rem; font-weight:600;
+                  letter-spacing:0; white-space:nowrap; overflow:hidden;
+                  text-overflow:ellipsis; max-width:100%; }
+  #gd-pager a.nx { text-align:right; align-items:flex-end; }
+  #gd-foot { width:100%; max-width:480px; text-align:center; color:#484f58;
+             font-size:0.6rem; padding:2px 0 2px; }
+  #gd-foot a { color:#6e7681; }
+  #gd-foot a:hover { color:#8b949e; }
+</style>
+</head>
+<body>
+
+<header id="gd-top">
+  <a id="gd-home" href="index.html">&#9666; All demos</a>
+  <nav id="gd-steps" aria-label="Demos">
+    <a href="01-unit-circle.html" title="01 · Unit circle">01</a>
+    <a href="02-sin2-cos2-1.html" title="02 · sin² + cos² = 1">02</a>
+    <a href="03-radians.html" title="03 · Radians">03</a>
+    <a href="04-double-angle.html" class="on" title="04 · Double angle">04</a>
+    <a href="05-trig-expressions.html" title="05 · Trig expressions">05</a>
+  </nav>
+</header>
+
+<div id="gd-kicker"><b>04</b><span>Double angle</span><s>/ 05</s></div>
+
+
+<h1>Double angle: sin 2θ = 2 sinθ cosθ</h1>
+<div class="sub">The red point spins exactly twice as fast as the blue one</div>
+
+<div class="card">
+  <h2>Unit circle — θ (blue) vs 2θ (red)</h2>
+  <canvas id="circle"></canvas>
+</div>
+
+<div class="readout">
+  <div class="cell theta"><span class="lbl">θ (blue)</span><span class="val" id="rTheta">30°</span></div>
+  <div class="cell twotheta"><span class="lbl">2θ (red)</span><span class="val" id="r2Theta">60°</span></div>
+  <div class="cell lhs"><span class="lbl">sin 2θ</span><span class="val" id="rLHS">0.866</span></div>
+  <div class="cell rhs"><span class="lbl">2 sinθ cosθ</span><span class="val" id="rRHS">0.866</span></div>
+</div>
+
+<div class="controls">
+  <button id="play" aria-label="play">▶</button>
+  <input type="range" id="angle" min="0" max="180" value="30" step="0.5">
+  <button id="reset" aria-label="reset">⟲</button>
+</div>
+
+<button class="explainBtn" id="explainBtn">📖 How this works</button>
+<div class="explainPanel" id="explainPanel">
+  <p><span class="tag blue">θ (blue)</span> the single angle — one full turn when θ goes 0 → 360°.</p>
+  <p><span class="tag red">2θ (red)</span> the double angle — it spins <b>twice as fast</b>, so it completes a full turn while θ only goes 180°.</p>
+  <p><span class="tag green">sin 2θ</span> the height of the red point. This is the left side of the identity.</p>
+  <p><span class="tag yellow">2 sinθ cosθ</span> computed from the blue point: 2 × (blue height) × (blue width). The two numbers are <b>always equal</b> — that's the identity <code>sin 2θ = 2 sinθ cosθ</code>.</p>
+  <p><b>Why it's true:</b> from the sum formula <code>sin(A+B) = sinA cosB + cosA sinB</code>, set A = B = θ: <code>sin(θ+θ) = sinθ cosθ + cosθ sinθ = 2 sinθ cosθ</code>. So the double-angle formula is just the sum formula with both angles equal.</p>
+  <p><b>Watch for:</b> drag θ from 0° to 180° — the red 2θ point makes one complete revolution while blue only makes half. The green and yellow numbers stay identical the whole time (they're different ways to compute the same height).</p>
+  <p><b>Cosine cousin:</b> <code>cos 2θ = cos²θ − sin²θ = 1 − 2sin²θ = 2cos²θ − 1</code> — three equivalent forms, pick whichever makes your problem collapse.</p>
+</div>
+
+<script>
+const DPR = Math.min(window.devicePixelRatio || 1, 3);
+const circle = document.getElementById('circle');
+const ctxC = circle.getContext('2d');
+
+const slider = document.getElementById('angle');
+const playBtn = document.getElementById('play');
+const resetBtn = document.getElementById('reset');
+
+const rTheta = document.getElementById('rTheta');
+const r2Theta = document.getElementById('r2Theta');
+const rLHS = document.getElementById('rLHS');
+const rRHS = document.getElementById('rRHS');
+
+let angleDeg = 30, playing = false, lastT = 0;
+const deg2rad = d => d * Math.PI / 180;
+
+function fit(canvas, cssW, cssH) {
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  canvas.width  = Math.round(cssW * DPR);
+  canvas.height = Math.round(cssH * DPR);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+function layout() {
+  const cardW = document.querySelector('.card').clientWidth - 20;
+  const maxW = Math.min(cardW, 460);
+  fit(circle, maxW, Math.min(maxW, 360));
+  render();
+}
+
+function drawCircle(deg) {
+  const w = circle.clientWidth, h = circle.clientHeight;
+  const cx = w / 2, cy = h / 2;
+  const R = Math.min(w, h) * 0.36;
+  ctxC.clearRect(0, 0, w, h);
+
+  ctxC.strokeStyle = '#30363d'; ctxC.lineWidth = 1;
+  ctxC.beginPath();
+  ctxC.moveTo(cx - R - 22, cy); ctxC.lineTo(cx + R + 22, cy);
+  ctxC.moveTo(cx, cy - R - 22); ctxC.lineTo(cx, cy + R + 22);
+  ctxC.stroke();
+
+  ctxC.strokeStyle = '#484f58'; ctxC.lineWidth = 1.5;
+  ctxC.beginPath(); ctxC.arc(cx, cy, R, 0, Math.PI * 2); ctxC.stroke();
+
+  const rad = deg2rad(deg);
+  const rad2 = deg2rad(deg * 2);
+
+  // blue point (θ)
+  const bx = cx + Math.cos(rad) * R;
+  const by = cy - Math.sin(rad) * R;
+
+  // red point (2θ)
+  const rx = cx + Math.cos(rad2) * R;
+  const ry = cy - Math.sin(rad2) * R;
+
+  // blue radius
+  ctxC.strokeStyle = '#58a6ff'; ctxC.lineWidth = 2;
+  ctxC.beginPath(); ctxC.moveTo(cx, cy); ctxC.lineTo(bx, by); ctxC.stroke();
+
+  // red radius
+  ctxC.strokeStyle = '#f85149'; ctxC.lineWidth = 2;
+  ctxC.beginPath(); ctxC.moveTo(cx, cy); ctxC.lineTo(rx, ry); ctxC.stroke();
+
+  // blue sin bar
+  ctxC.strokeStyle = 'rgba(88,166,255,0.5)'; ctxC.lineWidth = 3;
+  ctxC.beginPath(); ctxC.moveTo(bx, cy); ctxC.lineTo(bx, by); ctxC.stroke();
+
+  // red sin bar (sin 2θ)
+  ctxC.strokeStyle = '#f85149'; ctxC.lineWidth = 4;
+  ctxC.beginPath(); ctxC.moveTo(rx, cy); ctxC.lineTo(rx, ry); ctxC.stroke();
+
+  // blue dot
+  ctxC.fillStyle = '#58a6ff';
+  ctxC.beginPath(); ctxC.arc(bx, by, 7, 0, Math.PI * 2); ctxC.fill();
+  ctxC.strokeStyle = '#0d1117'; ctxC.lineWidth = 2; ctxC.stroke();
+
+  // red dot
+  ctxC.fillStyle = '#f85149';
+  ctxC.beginPath(); ctxC.arc(rx, ry, 7, 0, Math.PI * 2); ctxC.fill();
+  ctxC.strokeStyle = '#0d1117'; ctxC.lineWidth = 2; ctxC.stroke();
+
+  // labels
+  ctxC.font = '600 12px ui-monospace, monospace';
+  ctxC.fillStyle = '#58a6ff';
+  ctxC.fillText('θ', bx + 10, by - 6);
+  ctxC.fillStyle = '#f85149';
+  ctxC.fillText('2θ', rx + 10, ry - 6);
+
+  ctxC.fillStyle = '#6e7681';
+  ctxC.font = '10px ui-monospace, monospace';
+  ctxC.fillText('red spins 2× as fast', 8, 16);
+}
+
+function render() {
+  drawCircle(angleDeg);
+  const rad = deg2rad(angleDeg);
+  const s = Math.sin(rad), c = Math.cos(rad);
+  const lhs = Math.sin(2 * rad);
+  const rhs = 2 * s * c;
+
+  rTheta.textContent = angleDeg.toFixed(angleDeg % 1 === 0 ? 0 : 1) + '°';
+  r2Theta.textContent = (angleDeg * 2).toFixed(angleDeg % 1 === 0 ? 0 : 1) + '°';
+  rLHS.textContent = lhs.toFixed(3);
+  rRHS.textContent = rhs.toFixed(3);
+}
+
+function loop(t) {
+  if (!playing) return;
+  if (!lastT) lastT = t;
+  const dt = (t - lastT) / 1000;
+  lastT = t;
+  angleDeg = (angleDeg + dt * 60) % 180;
+  slider.value = angleDeg;
+  render();
+  requestAnimationFrame(loop);
+}
+
+slider.addEventListener('input', e => { angleDeg = parseFloat(e.target.value); render(); });
+playBtn.addEventListener('click', () => {
+  playing = !playing;
+  playBtn.textContent = playing ? '⏸' : '▶';
+  playBtn.classList.toggle('active', playing);
+  if (playing) { lastT = 0; requestAnimationFrame(loop); }
+});
+resetBtn.addEventListener('click', () => {
+  playing = false; playBtn.textContent = '▶';
+  playBtn.classList.remove('active');
+  angleDeg = 30; slider.value = 30; render();
+});
+
+document.getElementById('explainBtn').addEventListener('click', () => {
+  const p = document.getElementById('explainPanel');
+  p.classList.toggle('open');
+  document.getElementById('explainBtn').textContent =
+    p.classList.contains('open') ? '📖 Hide explanation' : '📖 How this works';
+});
+
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 100));
+layout();
+</script>
+<footer id="gd-pager">
+  <a class="pv" href="03-radians.html"><span>&#8592; Previous</span><b>Radians</b></a>
+  <a class="nx" href="05-trig-expressions.html"><span>Next &#8594;</span><b>Trig expressions</b></a>
+</footer>
+<div id="gd-foot"><a href="index.html">graphicdemos</a> &middot; Self-contained demos, no dependencies</div>
+
+</body>
+</html>

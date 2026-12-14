@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1117">
+<title>sin² + cos² = 1 · graphicdemos</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #0d1117; color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh; display: flex; flex-direction: column;
+    align-items: center;
+    padding:
+      max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+    gap: 10px;
+  }
+  h1 { font-size: 1rem; font-weight: 600; margin: 0; text-align: center; }
+  .sub { color: #8b949e; font-size: 0.72rem; text-align: center; margin: -4px 0 0; }
+
+  .card {
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 10px;
+  }
+  .card h2 {
+    font-size: 0.72rem; font-weight: 600; color: #8b949e;
+    margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.06em;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .legend {
+    font-size: 0.6rem; font-weight: 500; letter-spacing: 0;
+    text-transform: none; color: #6e7681;
+  }
+  .legend i {
+    display: inline-block; width: 14px; height: 0;
+    border-top: 2px solid currentColor; vertical-align: middle;
+    margin: 0 3px 0 8px;
+  }
+  .legend i.dash { border-top-style: dashed; opacity: 0.55; }
+  canvas { display: block; width: 100%; height: auto; }
+
+  .identity {
+    text-align: center; font-family: ui-monospace, monospace;
+    font-size: 0.95rem; font-weight: 600; margin-top: 4px;
+  }
+  .identity .s { color: #f85149; }
+  .identity .c { color: #3fb950; }
+  .identity .eq { color: #e6edf3; }
+
+  .barbox { margin-top: 8px; }
+  .bar {
+    display: flex; height: 26px; border-radius: 7px;
+    overflow: hidden; border: 1px solid #30363d; background: #0d1117;
+  }
+  .bar .s2 {
+    background: #f85149; display: flex; align-items: center;
+    justify-content: center; font-size: 0.65rem; font-weight: 700;
+    color: #0d1117; transition: width 0.02s linear;
+    white-space: nowrap; overflow: hidden;
+  }
+  .bar .c2 {
+    background: #3fb950; display: flex; align-items: center;
+    justify-content: center; font-size: 0.65rem; font-weight: 700;
+    color: #0d1117; transition: width 0.02s linear;
+    white-space: nowrap; overflow: hidden;
+  }
+  .barlegend {
+    display: flex; justify-content: space-between;
+    font-family: ui-monospace, monospace; font-size: 0.7rem;
+    margin-top: 4px; color: #8b949e;
+  }
+
+  .readout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    font-family: ui-monospace, monospace;
+  }
+  .cell {
+    background: #0d1117; border: 1px solid #30363d;
+    border-radius: 9px; padding: 7px 6px; text-align: center;
+  }
+  .cell .lbl { font-size: 0.6rem; color: #8b949e; display: block; }
+  .cell .val { font-size: 0.92rem; font-weight: 600; display: block; margin-top: 1px; }
+  .cell.raw .val { color: #8b949e; }
+  .cell.raw { border-style: dashed; }
+  .cell.s2 .val { color: #f85149; }
+  .cell.c2 .val { color: #3fb950; }
+  .cell.sum .val { color: #e6edf3; }
+  .cell.diff .val { color: #d29922; }
+
+  .controls { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 480px; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none; appearance: none;
+    height: 44px; background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 8px; background: #21262d; border-radius: 4px;
+    border: 1px solid #30363d;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px; height: 28px; margin-top: -11px;
+    border-radius: 50%; background: #58a6ff;
+    border: 2px solid #0d1117;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  button {
+    background: #21262d; color: #e6edf3;
+    border: 1px solid #30363d; border-radius: 10px;
+    height: 44px; min-width: 44px; padding: 0 14px;
+    font-size: 0.85rem; font-weight: 500;
+    font-family: inherit; cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+  }
+  button:active { background: #30363d; transform: scale(0.97); }
+  button.active { background: #1f6feb; border-color: #1f6feb; }
+
+  .explainBtn {
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 10px; height: 44px;
+    color: #58a6ff; font-weight: 600; font-size: 0.82rem;
+  }
+  .explainPanel {
+    display: none;
+    width: 100%; max-width: 480px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 14px; padding: 14px;
+    font-size: 0.82rem; line-height: 1.5; color: #c9d1d9;
+  }
+  .explainPanel.open { display: block; }
+  .explainPanel p { margin: 0 0 10px; }
+  .explainPanel code {
+    font-family: ui-monospace, monospace; color: #58a6ff;
+    background: #0d1117; padding: 1px 5px; border-radius: 4px;
+  }
+  .explainPanel .tag {
+    display: inline-block; font-family: ui-monospace, monospace;
+    font-size: 0.7rem; font-weight: 700; padding: 2px 7px;
+    border-radius: 5px; margin-right: 6px;
+  }
+  .tag.red { background: rgba(248,81,73,0.15); color: #f85149; }
+  .tag.green { background: rgba(63,185,80,0.15); color: #3fb950; }
+  .tag.ghost { background: rgba(139,148,158,0.15); color: #8b949e; }
+  .tag.yellow { background: rgba(210,153,34,0.15); color: #d29922; }
+</style>
+<link rel="icon" href="favicon.svg">
+<style id="gd-shared">
+  /* ---------- graphicdemos shared chrome ---------- */
+  #gd-top { width:100%; max-width:480px; display:flex; align-items:center;
+            justify-content:space-between; gap:10px; }
+  #gd-top a { text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  #gd-home { display:inline-flex; align-items:center; gap:5px; padding:7px 10px;
+             border-radius:9px; border:1px solid #30363d; background:#161b22;
+             color:#8b949e; font-size:0.7rem; font-weight:600; line-height:1;
+             white-space:nowrap; }
+  #gd-home:hover { color:#e6edf3; border-color:#484f58; }
+  #gd-steps { display:flex; gap:5px; align-items:center; }
+  #gd-steps a { display:flex; align-items:center; justify-content:center;
+                width:26px; height:26px; border-radius:9px;
+                border:1px solid #30363d; background:#161b22; color:#8b949e;
+                font-family:ui-monospace, monospace; font-size:0.68rem;
+                font-weight:700; line-height:1; }
+  #gd-steps a:hover { color:#e6edf3; border-color:#484f58; }
+  #gd-steps a.on { background:#1f6feb; border-color:#1f6feb; color:#fff; }
+  #gd-kicker { display:flex; align-items:center; gap:7px; margin:4px 0 -4px;
+               font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase;
+               color:#6e7681; font-weight:700; }
+  #gd-kicker b { color:#58a6ff; font-family:ui-monospace, monospace;
+                 letter-spacing:0.06em; }
+  #gd-kicker s { color:#484f58; text-decoration:none; letter-spacing:0.04em; }
+  #gd-pager { width:100%; max-width:480px; display:flex; gap:8px; margin-top:4px; }
+  #gd-pager a { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;
+                padding:10px 12px; border-radius:12px; border:1px solid #30363d;
+                background:#161b22; text-decoration:none; color:#8b949e;
+                font-size:0.62rem; line-height:1.2; letter-spacing:0.02em; }
+  #gd-pager a:hover { border-color:#484f58; background:#1b2129; }
+  #gd-pager a b { color:#e6edf3; font-size:0.78rem; font-weight:600;
+                  letter-spacing:0; white-space:nowrap; overflow:hidden;
+                  text-overflow:ellipsis; max-width:100%; }
+  #gd-pager a.nx { text-align:right; align-items:flex-end; }
+  #gd-foot { width:100%; max-width:480px; text-align:center; color:#484f58;
+             font-size:0.6rem; padding:2px 0 2px; }
+  #gd-foot a { color:#6e7681; }
+  #gd-foot a:hover { color:#8b949e; }
+</style>
+</head>
+<body>
+
+<header id="gd-top">
+  <a id="gd-home" href="index.html">&#9666; All demos</a>
+  <nav id="gd-steps" aria-label="Demos">
+    <a href="01-unit-circle.html" title="01 · Unit circle">01</a>
+    <a href="02-sin2-cos2-1.html" class="on" title="02 · sin² + cos² = 1">02</a>
+    <a href="03-radians.html" title="03 · Radians">03</a>
+    <a href="04-double-angle.html" title="04 · Double angle">04</a>
+    <a href="05-trig-expressions.html" title="05 · Trig expressions">05</a>
+  </nav>
+</header>
+
+<div id="gd-kicker"><b>02</b><span>sin² + cos² = 1</span><s>/ 05</s></div>
+
+
+<h1>Why sin²θ + cos²θ = 1</h1>
+<div class="sub">Solid = squared · dashed ghost = raw sin / cos</div>
+
+<div class="card">
+  <h2>Unit circle</h2>
+  <canvas id="circle"></canvas>
+</div>
+
+<div class="card">
+  <h2>The identity, live</h2>
+  <div class="identity">
+    <span class="s">sin²θ</span> <span class="eq">+</span>
+    <span class="c">cos²θ</span> <span class="eq">= 1</span>
+  </div>
+  <div class="barbox">
+    <div class="bar">
+      <div class="s2" id="barS2"></div>
+      <div class="c2" id="barC2"></div>
+    </div>
+    <div class="barlegend">
+      <span id="legS2">sin² = 0.00</span>
+      <span id="legSum" style="color:#e6edf3;font-weight:700;">sum = 1.000</span>
+      <span id="legC2">cos² = 0.00</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Values at θ = <span id="thetaLbl" style="color:#58a6ff">35°</span></h2>
+  <div class="readout">
+    <div class="cell raw"><span class="lbl">sin θ (raw)</span><span class="val" id="rS">0.574</span></div>
+    <div class="cell raw"><span class="lbl">cos θ (raw)</span><span class="val" id="rC">0.819</span></div>
+    <div class="cell s2"><span class="lbl">sin²θ</span><span class="val" id="rS2">0.329</span></div>
+    <div class="cell c2"><span class="lbl">cos²θ</span><span class="val" id="rC2">0.671</span></div>
+    <div class="cell sum"><span class="lbl">sin² + cos²</span><span class="val" id="rSum">1.000</span></div>
+    <div class="cell diff"><span class="lbl">cos² − sin² = cos2θ</span><span class="val" id="rDiff">0.342</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Waves <span class="legend" style="color:#8b949e;">
+    <i style="border-color:#f85149;"></i>sin²/cos²
+    <i class="dash" style="border-color:#f85149;"></i>sin/cos
+  </span></h2>
+  <canvas id="wave"></canvas>
+</div>
+
+<div class="controls">
+  <button id="play" aria-label="play">▶</button>
+  <input type="range" id="angle" min="0" max="360" value="35" step="1">
+  <button id="reset" aria-label="reset">⟲</button>
+</div>
+
+<button class="explainBtn" id="explainBtn">📖 How this works</button>
+<div class="explainPanel" id="explainPanel">
+  <p><span class="tag ghost">dashed</span> The faint dashed curves are the <b>raw</b> <code>sin θ</code> and <code>cos θ</code> — they swing between <b>−1 and +1</b> and repeat every <b>360°</b>.</p>
+  <p><span class="tag red">solid</span> The solid curves are the <b>squared</b> ones. Squaring does two visible things:</p>
+  <p style="padding-left:10px;">① <b>Folds up the negatives</b> — anything below 0 mirrors above, so sin²/cos² never dip below 0.<br>② <b>Doubles the frequency</b> — the pattern now repeats every <b>180°</b> instead of 360°.</p>
+  <p>Notice where the dashed raw curve crosses <b>0</b>, the solid squared curve touches <b>0</b> too — but where the raw curve hits <b>±1</b>, the solid is pinned at <b>1</b>.</p>
+  <p>And crucially: <code>sin²θ + cos²θ = 1</code> is <b>not</b> the same as <code>sin θ + cos θ = 1</code>. At θ = 45°, raw sin + cos ≈ 1.414, while sin² + cos² is still exactly 1.</p>
+  <p><b>The bar</b> splits red (sin²) + green (cos²). As you spin, one grows exactly as the other shrinks — but the total is always exactly 1. That's the Pythagorean theorem on the unit circle: <code>(cos θ)² + (sin θ)² = 1²</code>.</p>
+  <p><b>cos2θ</b> = cos²θ − sin²θ (the "difference" cell) is the double-angle identity — it can go negative, unlike sin²+cos².</p>
+</div>
+
+<script>
+const DPR = Math.min(window.devicePixelRatio || 1, 3);
+const circle = document.getElementById('circle');
+const wave   = document.getElementById('wave');
+const ctxC = circle.getContext('2d');
+const ctxW = wave.getContext('2d');
+
+const slider   = document.getElementById('angle');
+const playBtn  = document.getElementById('play');
+const resetBtn = document.getElementById('reset');
+
+const barS2 = document.getElementById('barS2');
+const barC2 = document.getElementById('barC2');
+const legS2 = document.getElementById('legS2');
+const legC2 = document.getElementById('legC2');
+const legSum = document.getElementById('legSum');
+
+const rS = document.getElementById('rS');
+const rC = document.getElementById('rC');
+const rS2 = document.getElementById('rS2');
+const rC2 = document.getElementById('rC2');
+const rSum = document.getElementById('rSum');
+const rDiff = document.getElementById('rDiff');
+const thetaLbl = document.getElementById('thetaLbl');
+
+let angleDeg = 35, playing = false, lastT = 0;
+const deg2rad = d => d * Math.PI / 180;
+
+function fit(canvas, cssW, cssH) {
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  canvas.width  = Math.round(cssW * DPR);
+  canvas.height = Math.round(cssH * DPR);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+function layout() {
+  const cardW = document.querySelector('.card').clientWidth - 20;
+  const maxW = Math.min(cardW, 460);
+  fit(circle, maxW, Math.min(maxW, 280));
+  fit(wave,   maxW, Math.min(maxW * 0.55, 200));
+  render();
+}
+
+function drawCircle(deg) {
+  const w = circle.clientWidth, h = circle.clientHeight;
+  const cx = w / 2, cy = h / 2;
+  const R = Math.min(w, h) * 0.36;
+  ctxC.clearRect(0, 0, w, h);
+
+  ctxC.strokeStyle = '#30363d'; ctxC.lineWidth = 1;
+  ctxC.beginPath();
+  ctxC.moveTo(cx - R - 18, cy); ctxC.lineTo(cx + R + 18, cy);
+  ctxC.moveTo(cx, cy - R - 18); ctxC.lineTo(cx, cy + R + 18);
+  ctxC.stroke();
+
+  ctxC.strokeStyle = '#484f58'; ctxC.lineWidth = 1.5;
+  ctxC.beginPath(); ctxC.arc(cx, cy, R, 0, Math.PI * 2); ctxC.stroke();
+
+  const rad = deg2rad(deg);
+  const s = Math.sin(rad), c = Math.cos(rad);
+  const px = cx + c * R, py = cy - s * R;
+
+  ctxC.fillStyle = 'rgba(88,166,255,0.08)';
+  ctxC.beginPath();
+  ctxC.moveTo(cx, cy); ctxC.lineTo(px, cy); ctxC.lineTo(px, py);
+  ctxC.closePath(); ctxC.fill();
+
+  ctxC.strokeStyle = '#58a6ff'; ctxC.lineWidth = 2;
+  ctxC.beginPath(); ctxC.moveTo(cx, cy); ctxC.lineTo(px, py); ctxC.stroke();
+
+  ctxC.strokeStyle = 'rgba(248,81,73,0.35)'; ctxC.lineWidth = 1.5;
+  ctxC.setLineDash([3, 3]);
+  ctxC.beginPath(); ctxC.moveTo(px, cy); ctxC.lineTo(px, py); ctxC.stroke();
+  ctxC.setLineDash([]);
+
+  ctxC.strokeStyle = 'rgba(63,185,80,0.35)'; ctxC.lineWidth = 1.5;
+  ctxC.setLineDash([3, 3]);
+  ctxC.beginPath(); ctxC.moveTo(cx, cy); ctxC.lineTo(px, cy); ctxC.stroke();
+  ctxC.setLineDash([]);
+
+  ctxC.strokeStyle = '#f85149'; ctxC.lineWidth = 4;
+  ctxC.beginPath(); ctxC.moveTo(px, cy); ctxC.lineTo(px, py); ctxC.stroke();
+
+  ctxC.strokeStyle = '#3fb950'; ctxC.lineWidth = 4;
+  ctxC.beginPath(); ctxC.moveTo(cx, cy); ctxC.lineTo(px, cy); ctxC.stroke();
+
+  const ra = 8;
+  ctxC.strokeStyle = '#6e7681'; ctxC.lineWidth = 1;
+  ctxC.beginPath();
+  ctxC.moveTo(px - Math.sign(c) * ra, cy);
+  ctxC.lineTo(px - Math.sign(c) * ra, cy - Math.sign(s) * ra);
+  ctxC.lineTo(px, cy - Math.sign(s) * ra);
+  ctxC.stroke();
+
+  ctxC.fillStyle = '#e6edf3';
+  ctxC.beginPath(); ctxC.arc(px, py, 5.5, 0, Math.PI * 2); ctxC.fill();
+
+  ctxC.font = '600 12px ui-monospace, monospace';
+  ctxC.fillStyle = '#f85149'; ctxC.fillText('sin', px + 8, (py + cy) / 2 + 4);
+  ctxC.fillStyle = '#3fb950'; ctxC.fillText('cos', (cx + px) / 2 - 10, cy + 16);
+  ctxC.fillStyle = '#58a6ff'; ctxC.fillText('1', cx + 20, cy - 8);
+}
+
+function drawWave(deg) {
+  const w = wave.clientWidth, h = wave.clientHeight;
+  const cx0 = 30, cy = h / 2 + 4, amp = (h - 30) / 2, len = w - cx0 - 14;
+  ctxW.clearRect(0, 0, w, h);
+
+  ctxW.strokeStyle = '#30363d'; ctxW.lineWidth = 1;
+  ctxW.beginPath(); ctxW.moveTo(cx0, cy); ctxW.lineTo(cx0 + len, cy); ctxW.stroke();
+
+  ctxW.setLineDash([3, 4]);
+  ctxW.strokeStyle = '#21262d';
+  ctxW.beginPath(); ctxW.moveTo(cx0, cy - amp); ctxW.lineTo(cx0 + len, cy - amp); ctxW.stroke();
+  ctxW.beginPath(); ctxW.moveTo(cx0, cy + amp); ctxW.lineTo(cx0 + len, cy + amp); ctxW.stroke();
+  ctxW.setLineDash([]);
+
+  ctxW.fillStyle = '#6e7681'; ctxW.font = '10px ui-monospace, monospace';
+  ctxW.fillText('+1', 4, cy - amp + 4);
+  ctxW.fillText(' 0', 4, cy + 4);
+  ctxW.fillText('-1', 4, cy + amp + 4);
+
+  ctxW.strokeStyle = '#21262d'; ctxW.setLineDash([3, 4]);
+  for (let d = 0; d <= 360; d += 90) {
+    const x = cx0 + (d / 360) * len;
+    ctxW.beginPath(); ctxW.moveTo(x, cy - amp - 4); ctxW.lineTo(x, cy + amp + 4); ctxW.stroke();
+  }
+  ctxW.setLineDash([]);
+
+  ctxW.strokeStyle = 'rgba(248,81,73,0.35)'; ctxW.lineWidth = 1.5;
+  ctxW.setLineDash([4, 4]);
+  ctxW.beginPath();
+  for (let d = 0; d <= 360; d++) {
+    const x = cx0 + (d / 360) * len;
+    const y = cy - Math.sin(deg2rad(d)) * amp;
+    d ? ctxW.lineTo(x, y) : ctxW.moveTo(x, y);
+  }
+  ctxW.stroke();
+
+  ctxW.strokeStyle = 'rgba(63,185,80,0.35)'; ctxW.lineWidth = 1.5;
+  ctxW.beginPath();
+  for (let d = 0; d <= 360; d++) {
+    const x = cx0 + (d / 360) * len;
+    const y = cy - Math.cos(deg2rad(d)) * amp;
+    d ? ctxW.lineTo(x, y) : ctxW.moveTo(x, y);
+  }
+  ctxW.stroke();
+  ctxW.setLineDash([]);
+
+  ctxW.strokeStyle = '#f85149'; ctxW.lineWidth = 2.5;
+  ctxW.beginPath();
+  for (let d = 0; d <= 360; d++) {
+    const sn = Math.sin(deg2rad(d));
+    const x = cx0 + (d / 360) * len;
+    const y = cy - sn * sn * amp;
+    d ? ctxW.lineTo(x, y) : ctxW.moveTo(x, y);
+  }
+  ctxW.stroke();
+
+  ctxW.strokeStyle = '#3fb950'; ctxW.lineWidth = 2.5;
+  ctxW.beginPath();
+  for (let d = 0; d <= 360; d++) {
+    const cs = Math.cos(deg2rad(d));
+    const x = cx0 + (d / 360) * len;
+    const y = cy - cs * cs * amp;
+    d ? ctxW.lineTo(x, y) : ctxW.moveTo(x, y);
+  }
+  ctxW.stroke();
+
+  const mx = cx0 + (deg / 360) * len;
+  const sRaw = Math.sin(deg2rad(deg));
+  const cRaw = Math.cos(deg2rad(deg));
+  const s2 = sRaw * sRaw, c2 = cRaw * cRaw;
+
+  ctxW.strokeStyle = '#484f58'; ctxW.setLineDash([3, 3]);
+  ctxW.beginPath(); ctxW.moveTo(mx, cy - amp - 4); ctxW.lineTo(mx, cy + amp + 4); ctxW.stroke();
+  ctxW.setLineDash([]);
+
+  ctxW.strokeStyle = 'rgba(248,81,73,0.6)'; ctxW.lineWidth = 2;
+  ctxW.beginPath(); ctxW.arc(mx, cy - sRaw * amp, 4, 0, Math.PI * 2); ctxW.stroke();
+  ctxW.strokeStyle = 'rgba(63,185,80,0.6)';
+  ctxW.beginPath(); ctxW.arc(mx, cy - cRaw * amp, 4, 0, Math.PI * 2); ctxW.stroke();
+
+  ctxW.fillStyle = '#f85149';
+  ctxW.beginPath(); ctxW.arc(mx, cy - s2 * amp, 5.5, 0, Math.PI * 2); ctxW.fill();
+  ctxW.fillStyle = '#3fb950';
+  ctxW.beginPath(); ctxW.arc(mx, cy - c2 * amp, 5.5, 0, Math.PI * 2); ctxW.fill();
+  ctxW.strokeStyle = '#0d1117'; ctxW.lineWidth = 2;
+  ctxW.beginPath(); ctxW.arc(mx, cy - s2 * amp, 5.5, 0, Math.PI * 2); ctxW.stroke();
+  ctxW.beginPath(); ctxW.arc(mx, cy - c2 * amp, 5.5, 0, Math.PI * 2); ctxW.stroke();
+}
+
+function render() {
+  drawCircle(angleDeg);
+  drawWave(angleDeg);
+
+  const rad = deg2rad(angleDeg);
+  const s = Math.sin(rad), c = Math.cos(rad);
+  const s2 = s * s, c2 = c * c;
+  const sum = s2 + c2;
+  const diff = c2 - s2;
+
+  barS2.style.width = (s2 * 100) + '%';
+  barC2.style.width = (c2 * 100) + '%';
+  barS2.textContent = s2 > 0.12 ? s2.toFixed(2) : '';
+  barC2.textContent = c2 > 0.12 ? c2.toFixed(2) : '';
+
+  legS2.textContent = 'sin² = ' + s2.toFixed(3);
+  legC2.textContent = 'cos² = ' + c2.toFixed(3);
+  legSum.textContent = 'sum = ' + sum.toFixed(3);
+
+  rS.textContent = s.toFixed(3);
+  rC.textContent = c.toFixed(3);
+  rS2.textContent = s2.toFixed(3);
+  rC2.textContent = c2.toFixed(3);
+  rSum.textContent = sum.toFixed(3);
+  rDiff.textContent = diff.toFixed(3);
+  thetaLbl.textContent = angleDeg.toFixed(0) + '°';
+}
+
+function loop(t) {
+  if (!playing) return;
+  if (!lastT) lastT = t;
+  const dt = (t - lastT) / 1000;
+  lastT = t;
+  angleDeg = (angleDeg + dt * 80) % 360;
+  slider.value = angleDeg;
+  render();
+  requestAnimationFrame(loop);
+}
+
+slider.addEventListener('input', e => { angleDeg = parseFloat(e.target.value); render(); });
+playBtn.addEventListener('click', () => {
+  playing = !playing;
+  playBtn.textContent = playing ? '⏸' : '▶';
+  playBtn.classList.toggle('active', playing);
+  if (playing) { lastT = 0; requestAnimationFrame(loop); }
+});
+resetBtn.addEventListener('click', () => {
+  playing = false; playBtn.textContent = '▶';
+  playBtn.classList.remove('active');
+  angleDeg = 35; slider.value = 35; render();
+});
+
+document.getElementById('explainBtn').addEventListener('click', () => {
+  const p = document.getElementById('explainPanel');
+  p.classList.toggle('open');
+  document.getElementById('explainBtn').textContent =
+    p.classList.contains('open') ? '📖 Hide explanation' : '📖 How this works';
+});
+
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 100));
+layout();
+</script>
+<footer id="gd-pager">
+  <a class="pv" href="01-unit-circle.html"><span>&#8592; Previous</span><b>Unit circle</b></a>
+  <a class="nx" href="03-radians.html"><span>Next &#8594;</span><b>Radians</b></a>
+</footer>
+<div id="gd-foot"><a href="index.html">graphicdemos</a> &middot; Self-contained demos, no dependencies</div>
+
+</body>
+</html>

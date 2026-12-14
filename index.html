@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="Five interactive graphics demos for unit-circle trigonometry: the unit circle, sin²+cos²=1, radians, double angle, and simplifying trig expressions.">
+<title>graphicdemos — trig, made visible</title>
+<link rel="icon" href="favicon.svg">
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; padding:0; background:#0d1117; color:#e6edf3;
+    font-family:-apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-text-size-adjust:100%; }
+  body { min-height:100dvh; display:flex; justify-content:center;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(26px, env(safe-area-inset-bottom)); }
+  .wrap { width:100%; max-width:760px; }
+  .hero { padding:6px 2px 26px; }
+  .kicker { font-size:0.62rem; letter-spacing:0.16em; text-transform:uppercase;
+    font-weight:700; color:#6e7681; margin-bottom:10px; }
+  h1 { margin:0; font-size:clamp(1.75rem, 7vw, 2.6rem); line-height:1.05;
+    letter-spacing:-0.02em; font-weight:700; }
+  h1 em { font-style:normal; color:#58a6ff; }
+  .blurb { margin:14px 0 0; color:#8b949e; font-size:0.9rem; line-height:1.6;
+    max-width:52ch; }
+  .start { display:inline-flex; align-items:center; gap:7px; margin-top:20px;
+    padding:11px 16px; border-radius:11px; background:#1f6feb; color:#fff;
+    text-decoration:none; font-size:0.82rem; font-weight:600;
+    border:1px solid #388bfd; }
+  .start:hover { background:#266fdc; }
+  .start:active { transform:scale(0.985); }
+  ol.cards { list-style:none; margin:0; padding:0; display:grid; gap:10px;
+    grid-template-columns:1fr; }
+  @media (min-width:620px) { ol.cards { grid-template-columns:1fr 1fr; } }
+  ol.cards li:first-child { grid-column:1 / -1; }
+  a.card { position:relative; display:grid; gap:6px; padding:16px 16px 14px;
+    border-radius:14px; border:1px solid #30363d; background:#161b22;
+    text-decoration:none; color:#e6edf3; overflow:hidden;
+    grid-template-columns:44px 1fr; grid-template-areas:"ico ttl" "ico desc" "meta meta"; }
+  a.card:hover { border-color:#484f58; background:#1b2129; }
+  a.card:active { transform:scale(0.995); }
+  a.card .ico { grid-area:ico; align-self:start; }
+  a.card .num { position:absolute; top:11px; right:13px; font-family:ui-monospace, monospace;
+    font-size:0.62rem; font-weight:700; color:#484f58; letter-spacing:0.08em; }
+  a.card .ttl { grid-area:ttl; font-size:1.02rem; font-weight:650; letter-spacing:-0.01em; }
+  a.card .desc { grid-area:desc; color:#8b949e; font-size:0.78rem; line-height:1.5; }
+  a.card .meta { grid-area:meta; display:flex; align-items:center;
+    justify-content:space-between; gap:10px; margin-top:6px;
+    padding-top:9px; border-top:1px solid #21262d; }
+  a.card .meta code { font-family:ui-monospace, monospace; font-size:0.68rem;
+    color:#58a6ff; background:#0d1117; padding:3px 7px; border-radius:6px;
+    border:1px solid #21262d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  a.card .go { font-size:0.68rem; font-weight:600; color:#3fb950; white-space:nowrap; }
+  a.card:hover .go { color:#56d364; }
+  footer.foot { margin-top:26px; padding-top:16px; border-top:1px solid #21262d;
+    color:#6e7681; font-size:0.72rem; line-height:1.7; }
+  footer.foot a { color:#8b949e; }
+  footer.foot a:hover { color:#e6edf3; }
+  footer.foot .dim { color:#484f58; font-size:0.66rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">graphicdemos &middot; 5 interactive lessons</div>
+    <h1>Trig, <em>made visible</em></h1>
+    <p class="blurb">Five little machines for the unit-circle ideas in Math AA. Spin a point, drag an arc, type an answer — each one is built to make a single formula feel obvious before you memorise it.</p>
+    <a class="start" href="01-unit-circle.html">Start with the unit circle &#8594;</a>
+  </header>
+
+  <ol class="cards">
+    <li>
+      <a class="card" href="01-unit-circle.html">
+        <span class="ico"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="24" y1="24" x2="37" y2="13" stroke="#58a6ff" stroke-width="2" stroke-linecap="round"/>
+      <line x1="37" y1="13" x2="37" y2="24" stroke="#f85149" stroke-width="2" stroke-linecap="round"/>
+      <line x1="24" y1="24" x2="37" y2="24" stroke="#3fb950" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="37" cy="13" r="3.2" fill="#e6edf3"/>
+        </svg></span>
+        <span class="num">01</span>
+        <span class="ttl">Unit circle</span>
+        <span class="desc">A point spins around a circle of radius 1. Its height is sinθ, its width is cosθ — and that height traces the sine wave.</span>
+        <span class="meta"><code>(cos θ, sin θ)</code><span class="go">Open &#8594;</span></span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="02-sin2-cos2-1.html">
+        <span class="ico"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#30363d" stroke-width="1.5"/>
+      <rect x="24" y="13" width="11" height="11" fill="rgba(248,81,73,0.28)" stroke="#f85149" stroke-width="1.5"/>
+      <rect x="13" y="24" width="11" height="11" fill="rgba(63,185,80,0.28)" stroke="#3fb950" stroke-width="1.5"/>
+      <line x1="24" y1="24" x2="35" y2="13" stroke="#58a6ff" stroke-width="2" stroke-linecap="round"/>
+        </svg></span>
+        <span class="num">02</span>
+        <span class="ttl">sin² + cos² = 1</span>
+        <span class="desc">Square the two legs of the right triangle inside the circle. However you spin it, the two squares always fill exactly one whole.</span>
+        <span class="meta"><code>sin²θ + cos²θ = 1</code><span class="go">Open &#8594;</span></span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="03-radians.html">
+        <span class="ico"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M41 24 A17 17 0 0 0 15.5 9.3" fill="none" stroke="#3fb950" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="17" fill="none" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="24" y1="24" x2="41" y2="24" stroke="#58a6ff" stroke-width="2" stroke-linecap="round"/>
+      <line x1="24" y1="24" x2="15.5" y2="9.3" stroke="#58a6ff" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="2.2" fill="#e6edf3"/>
+        </svg></span>
+        <span class="num">03</span>
+        <span class="ttl">Radians</span>
+        <span class="desc">Drag the angle and watch the arc grow in radius-lengths. At 180° you have laid down π radii — that is all a radian is.</span>
+        <span class="meta"><code>arc = rθ</code><span class="go">Open &#8594;</span></span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="04-double-angle.html">
+        <span class="ico"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="24" y1="24" x2="38.7" y2="15.5" stroke="#58a6ff" stroke-width="2" stroke-linecap="round"/>
+      <line x1="24" y1="24" x2="32.5" y2="9.3" stroke="#f85149" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="38.7" cy="15.5" r="3.2" fill="#58a6ff"/>
+      <circle cx="32.5" cy="9.3" r="3.2" fill="#f85149"/>
+        </svg></span>
+        <span class="num">04</span>
+        <span class="ttl">Double angle</span>
+        <span class="desc">θ and 2θ spin together, the red one at twice the speed. sin 2θ and 2 sinθ cosθ never disagree.</span>
+        <span class="meta"><code>sin 2θ = 2 sinθ cosθ</code><span class="go">Open &#8594;</span></span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="05-trig-expressions.html">
+        <span class="ico"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="14" width="40" height="20" rx="6" fill="none" stroke="#30363d" stroke-width="1.5"/>
+      <text x="24" y="28.5" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#58a6ff">sinθ</text>
+      <line x1="30" y1="24" x2="40" y2="24" stroke="#3fb950" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        </svg></span>
+        <span class="num">05</span>
+        <span class="ttl">Trig expressions</span>
+        <span class="desc">Type any algebraically equivalent form — it is checked numerically at ~47 angles, so every correct route passes.</span>
+        <span class="meta"><code>2 sinθ + 6 cosθ</code><span class="go">Open &#8594;</span></span>
+      </a>
+    </li>
+  </ol>
+
+  <footer class="foot">
+    <p>More: <a href="https://chxyin.github.io/shuxue/">Math AA practice tracker</a> &middot; <a href="https://github.com/chxyin/graphicdemos">source on GitHub</a></p>
+    <p class="dim">No dependencies, no build step — each demo is one self-contained HTML file. Press 1–5 to jump, Enter to start.</p>
+  </footer>
+
+</div>
+<script>
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Enter') { location.href = '01-unit-circle.html'; return; }
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 5) location.href = document.querySelectorAll('ol.cards a.card')[n - 1].getAttribute('href');
+  });
+</script>
+</body>
+</html>
